@@ -7,7 +7,7 @@
     "Stop": [
       {
         "hooks": [
-          {"type": "command", "command": "python3 $PLUGIN_DIR/agents.py stop"}
+          {"type": "command", "command": "python3 \"$CLAUDE_PLUGIN_ROOT/agents.py\" stop"}
         ]
       }
     ],
@@ -15,14 +15,14 @@
       {
         "matcher": "Bash",
         "hooks": [
-          {"type": "command", "command": "python3 $PLUGIN_DIR/agents.py post_tool_use"}
+          {"type": "command", "command": "python3 \"$CLAUDE_PLUGIN_ROOT/agents.py\" post_tool_use"}
         ]
       }
     ],
     "PreToolUse": [
       {
         "hooks": [
-          {"type": "command", "command": "python3 $PLUGIN_DIR/agents.py pre_tool_use"}
+          {"type": "command", "command": "python3 \"$CLAUDE_PLUGIN_ROOT/agents.py\" pre_tool_use"}
         ]
       }
     ]
