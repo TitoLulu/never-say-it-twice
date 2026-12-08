@@ -1,5 +1,30 @@
 {
   "name": "never-say-it-twice",
   "version": "0.1.0",
-  "description": "My entry for the Never say it twice challenge."
+  "description": "Persistent project memory for Claude Code. Learns decisions, rules, and failure patterns as you work and surfaces them in later sessions.",
+  "author": {"name": "Tito Lulu", "email": "titolulu6@gmail.com"},
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {"type": "command", "command": "python3 $PLUGIN_DIR/agents.py stop"}
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {"type": "command", "command": "python3 $PLUGIN_DIR/agents.py post_tool_use"}
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {"type": "command", "command": "python3 $PLUGIN_DIR/agents.py pre_tool_use"}
+        ]
+      }
+    ]
+  }
 }
