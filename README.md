@@ -4,23 +4,25 @@ A Claude Code plugin that gives every project a persistent memory. It watches yo
 
 ## What it does
 
-Each session, five agents work together in a pipeline:
+The plugin has two layers:
 
-| Agent | Job |
+**Hooks (zero API calls, always fast):**
+
+| Hook | What it captures |
 |---|---|
-| **Observer** | Watches hook events (session end, tool failures) and extracts memory-worthy signals |
-| **Planner** | Turns signals into typed memory entries with scope, expiry condition, and priority |
-| **Reviewer** | Rejects secrets, duplicates, and contradictions; blocks tool calls that violate high-priority rules |
-| **Builder** | Merges approved entries into scoped `CLAUDE.md` files, replacing outdated rules rather than appending |
-| **Pruner** | Retires rules whose expiry condition has been met or whose referenced file no longer exists |
+| `Stop` | Raw transcript messages → `.memory/sessions.jsonl` |
+| `PostToolUse` | Failed commands and their output → `.memory/failures.jsonl` |
+| `PreToolUse` | Keyword-matches tool calls against high-priority rules; blocks violations |
 
-The write path is an append-only event log (`.memory/events.jsonl`) and a rules index (`.memory/rules.json`). The read path is Claude Code's native `CLAUDE.md` loading — rules land in the folder they belong to, so Claude sees them only when working in that context.
+**Claude Code itself (via injected `CLAUDE.md`) handles the intelligence:**
+
+At the start of every session, the plugin's injected `CLAUDE.md` instructs Claude to read `.memory/`, surface relevant past decisions, and apply hard rules — without any background process or separate API call. When something is decided mid-session, Claude writes it directly to `.memory/rules.json`. When a rule goes stale, Claude removes it.
+
+The write path is `.memory/` (sessions, failures, rules, events). The read path is Claude Code's native `CLAUDE.md` loading.
 
 ## Install
 
-```bash
-pip install anthropic
-```
+No extra dependencies. The plugin uses only Python's standard library — hooks capture data with zero external API calls.
 
 Then install from the marketplace:
 
@@ -62,10 +64,4 @@ The plugin never reads or writes outside the project directory. It never stores 
 
 ## Network calls
 
-The plugin calls the Anthropic API (api.anthropic.com) on three events:
-
-1. **Session end** (`Stop` hook) — full five-agent pipeline
-2. **Tool failure** (`PostToolUse` hook, Bash only) — full pipeline
-3. **Before every tool call** (`PreToolUse` hook) — single Reviewer call, only when high-priority rules exist; uses a fast model (Haiku) to keep latency low
-
-No other network calls are made. No data leaves the machine except to the Anthropic API.
+None. The plugin makes zero network calls. Hooks write only to local files in `.memory/`. Claude Code's own session handles all AI reasoning via the injected `CLAUDE.md`.
